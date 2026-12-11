@@ -34,6 +34,10 @@ logger = logging.getLogger(__name__)
 # over an OpenAI-compatible API, so it plugs into LangChain's OpenAI chat model.
 ORCAROUTER_API_BASE = "https://api.orcarouter.ai/v1"
 
+# Default base URL for the Nodecode API (OpenAI-compatible, e.g.
+# ``nodecode-cyber-v1``), so it plugs into LangChain's OpenAI chat model.
+NODECODE_API_BASE = "https://api.nodecode.ai/v1"
+
 
 class LangchainLLM:
     """Concrete :class:`LLM` gateway backed by LangChain chat models."""
@@ -62,6 +66,10 @@ class LangchainLLM:
         if provider == "orcarouter":
             kwargs["model_provider"] = "openai"
             kwargs["base_url"] = settings.api_base or ORCAROUTER_API_BASE
+            provider = "openai"
+        elif provider == "nodecode":
+            kwargs["model_provider"] = "openai"
+            kwargs["base_url"] = settings.api_base or NODECODE_API_BASE
             provider = "openai"
         # Pass the key explicitly: relying on the OPENAI_API_KEY env bridge in
         # get_settings() breaks any Settings-injected construction (tests,

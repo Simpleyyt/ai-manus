@@ -13,7 +13,7 @@
 
 | 配置项 | 默认值 | 是否必需 | 说明 |
 |--------|--------|----------|------|
-| `MODEL_PROVIDER` | `openai` | 否 | 模型提供商，决定底层使用哪个 LLM 集成（如 `openai`、`deepseek`、`anthropic`、`ollama`、`orcarouter`、`atlascloud`），仅在 `LLM_PROVIDER=langchain` 时生效 |
+| `MODEL_PROVIDER` | `openai` | 否 | 模型提供商，决定底层使用哪个 LLM 集成（如 `openai`、`deepseek`、`anthropic`、`ollama`、`orcarouter`、`nodecode`、`atlascloud`），仅在 `LLM_PROVIDER=langchain` 时生效 |
 | `MODEL_NAME` | `deepseek-chat` | 是 | 要使用的模型名称 |
 | `TEMPERATURE` | `0.7` | 否 | 模型响应的随机性程度，范围 0-1 |
 | `MAX_TOKENS` | `2000` | 否 | 模型响应的最大 token 数量 |
@@ -33,6 +33,7 @@
 | `anthropic` | Anthropic Claude | `langchain-anthropic` |
 | `ollama` | 本地 Ollama 运行的开源模型 | `langchain-ollama` |
 | `orcarouter` | OrcaRouter 网关（OpenAI 兼容，暴露 `provider/model` 模型命名空间），默认端点 `https://api.orcarouter.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
+| `nodecode` | [Nodecode](https://nodecode.ai/docs/cyber) Cyber v1 API（OpenAI 兼容），默认端点 `https://api.nodecode.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
 | `atlascloud` | Atlas Cloud 网关（OpenAI 兼容，暴露 `provider/model` 模型命名空间），默认端点 `https://api.atlascloud.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
 
 **配置示例：**
@@ -81,6 +82,14 @@
   MODEL_NAME=anthropic/claude-sonnet-4.5
   API_KEY=sk-orcarouter-...
   # API_BASE 可省略，默认指向 https://api.orcarouter.ai/v1；自建网关时可覆盖
+  ```
+
+- **Nodecode**
+  ```env
+  MODEL_PROVIDER=nodecode
+  MODEL_NAME=nodecode-cyber-v1
+  API_KEY=sk-nc-...
+  # API_BASE 可省略，默认指向 https://api.nodecode.ai/v1；如需覆盖可手动设置
   ```
 
 - **Atlas Cloud**
@@ -154,7 +163,7 @@ API_KEY=sk-...
 
 | 配置项 | 默认值 | 是否必需 | 说明 |
 |--------|--------|----------|------|
-| `SEARCH_PROVIDER` | `bing_web` | 否 | 搜索引擎提供商（`baidu`、`baidu_web`、`google`、`bing`、`bing_web`、`tavily`、`serper`、`youcom` 或 `custom`） |
+| `SEARCH_PROVIDER` | `bing_web` | 否 | 搜索引擎提供商（`baidu`、`baidu_web`、`google`、`bing`、`bing_web`、`tavily`、`serper`、`youcom`、`keenable` 或 `custom`） |
 
 #### 百度搜索配置
 
@@ -208,6 +217,14 @@ API_KEY=sk-...
 | 配置项 | 默认值 | 是否必需 | 说明 |
 |--------|--------|----------|------|
 | `YOUCOM_API_KEY` | - | 是 | You.com API 密钥，从 [you.com](https://you.com) 获取 |
+
+#### Keenable 搜索配置
+
+仅当 `SEARCH_PROVIDER=keenable` 时使用。Keenable 是面向 AI Agent 的网页搜索 API，返回较长的页面摘录；无需 API 密钥即可通过公共端点使用（按 IP 限流）：
+
+| 配置项 | 默认值 | 是否必需 | 说明 |
+|--------|--------|----------|------|
+| `KEENABLE_API_KEY` | - | 否 | 可选的 Keenable API 密钥，用于提高调用额度，从 [keenable.ai](https://keenable.ai) 获取 |
 
 #### 自定义搜索 API 配置
 

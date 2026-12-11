@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.domain.models.message import LLMMessage, Role, ToolCall
 from app.infrastructure.external.llm.langchain_llm import (
     ATLASCLOUD_API_BASE,
+    NODECODE_API_BASE,
     ORCAROUTER_API_BASE,
     LangchainLLM,
 )
@@ -97,6 +98,43 @@ class TestOrcaRouterProvider:
             )
         )
         assert gw._model.openai_api_base == "https://selfhost.example.com/v1"
+
+
+class TestNodecodeProvider:
+    """Nodecode is wired as a named provider backed by ChatOpenAI."""
+
+    def test_nodecode_defaults_to_nodecode_base_url(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="sk-nc-test",
+                model_provider="nodecode",
+                model_name="nodecode-cyber-v1",
+            )
+        )
+        assert gw._model.openai_api_base == NODECODE_API_BASE
+        assert gw._model.model_name == "nodecode-cyber-v1"
+        assert gw._model.openai_api_key.get_secret_value() == "sk-nc-test"
+
+    def test_nodecode_respects_explicit_api_base(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="sk-nc-test",
+                model_provider="nodecode",
+                model_name="nodecode-cyber-v1",
+                api_base="https://proxy.example.com/v1",
+            )
+        )
+        assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+    def test_nodecode_provider_is_case_insensitive(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="sk-nc-test",
+                model_provider="Nodecode",
+                model_name="nodecode-cyber-v1",
+            )
+        )
+        assert gw._model.openai_api_base == NODECODE_API_BASE
 
 
 class TestAtlasCloudProvider:

@@ -13,7 +13,7 @@
 
 | Configuration | Default Value | Required | Description |
 |---------------|---------------|----------|-------------|
-| `MODEL_PROVIDER` | `openai` | No | Model provider that selects the underlying LLM integration (e.g. `openai`, `deepseek`, `anthropic`, `ollama`, `orcarouter`, `atlascloud`); only used when `LLM_PROVIDER=langchain` |
+| `MODEL_PROVIDER` | `openai` | No | Model provider that selects the underlying LLM integration (e.g. `openai`, `deepseek`, `anthropic`, `ollama`, `orcarouter`, `nodecode`, `atlascloud`); only used when `LLM_PROVIDER=langchain` |
 | `MODEL_NAME` | `deepseek-chat` | Yes | Name of the model to use |
 | `TEMPERATURE` | `0.7` | No | Randomness level of model responses, range 0-1 |
 | `MAX_TOKENS` | `2000` | No | Maximum number of tokens in model response |
@@ -33,6 +33,7 @@ The following providers are built in (their LangChain integration packages are p
 | `anthropic` | Anthropic Claude | `langchain-anthropic` |
 | `ollama` | Open-source models served locally by Ollama | `langchain-ollama` |
 | `orcarouter` | OrcaRouter gateway (OpenAI-compatible, exposes a `provider/model` model namespace); defaults to `https://api.orcarouter.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
+| `nodecode` | [Nodecode](https://nodecode.ai/docs/cyber) Cyber v1 API (OpenAI-compatible); defaults to `https://api.nodecode.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
 | `atlascloud` | Atlas Cloud gateway (OpenAI-compatible, exposes a `provider/model` model namespace); defaults to `https://api.atlascloud.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
 
 **Examples:**
@@ -81,6 +82,14 @@ The following providers are built in (their LangChain integration packages are p
   MODEL_NAME=anthropic/claude-sonnet-4.5
   API_KEY=sk-orcarouter-...
   # API_BASE can be omitted to use the default https://api.orcarouter.ai/v1; set it to override for a self-hosted gateway
+  ```
+
+- **Nodecode**
+  ```env
+  MODEL_PROVIDER=nodecode
+  MODEL_NAME=nodecode-cyber-v1
+  API_KEY=sk-nc-...
+  # API_BASE can be omitted to use the default https://api.nodecode.ai/v1; set it to override
   ```
 
 - **Atlas Cloud**
@@ -154,7 +163,7 @@ API_KEY=sk-...
 
 | Configuration | Default Value | Required | Description |
 |---------------|---------------|----------|-------------|
-| `SEARCH_PROVIDER` | `bing_web` | No | Search engine provider (`baidu`, `baidu_web`, `google`, `bing`, `bing_web`, `tavily`, `serper`, `youcom`, or `custom`) |
+| `SEARCH_PROVIDER` | `bing_web` | No | Search engine provider (`baidu`, `baidu_web`, `google`, `bing`, `bing_web`, `tavily`, `serper`, `youcom`, `keenable`, or `custom`) |
 
 #### Baidu Search Configuration
 
@@ -208,6 +217,14 @@ Used only when `SEARCH_PROVIDER=youcom`. You.com provides an AI-first web search
 | Configuration | Default Value | Required | Description |
 |---------------|---------------|----------|-------------|
 | `YOUCOM_API_KEY` | - | Yes | You.com API key, get from [you.com](https://you.com) |
+
+#### Keenable Search Configuration
+
+Used only when `SEARCH_PROVIDER=keenable`. Keenable is a web search API for agents that returns long page excerpts. It works without an API key through its public endpoint (rate-limited per IP):
+
+| Configuration | Default Value | Required | Description |
+|---------------|---------------|----------|-------------|
+| `KEENABLE_API_KEY` | - | No | Optional Keenable API key for higher rate limits, get from [keenable.ai](https://keenable.ai) |
 
 #### Custom Search API Configuration
 

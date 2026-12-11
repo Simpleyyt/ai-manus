@@ -115,10 +115,10 @@ API_BASE=http://mockserver:8090/v1
 
 # Model configuration
 # MODEL_PROVIDER selects the LLM integration (via LangChain init_chat_model).
-# Built-in providers: openai, deepseek, anthropic, ollama, orcarouter, nodecode.
-# OpenAI-compatible endpoints (DeepSeek / OneAPI / vLLM / ...) work with
-# openai + API_BASE. orcarouter and nodecode use their default endpoints when
-# API_BASE is omitted.
+# Built-in providers: openai, deepseek, anthropic, ollama, orcarouter, nodecode,
+# atlascloud. OpenAI-compatible endpoints (DeepSeek / OneAPI / vLLM / ...) work
+# with openai + API_BASE. orcarouter, nodecode and atlascloud use their default
+# endpoints when API_BASE is omitted.
 # See docs/configuration.md for per-provider examples.
 MODEL_PROVIDER=openai
 MODEL_NAME=deepseek-chat

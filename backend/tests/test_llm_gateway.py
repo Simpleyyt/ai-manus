@@ -9,6 +9,7 @@ from langchain.messages import AIMessage, HumanMessage, SystemMessage, ToolMessa
 from app.core.config import Settings
 from app.domain.models.message import LLMMessage, Role, ToolCall
 from app.infrastructure.external.llm.langchain_llm import (
+    ATLARA_API_BASE,
     NODECODE_API_BASE,
     ORCAROUTER_API_BASE,
     LangchainLLM,
@@ -134,3 +135,30 @@ class TestNodecodeProvider:
             )
         )
         assert gw._model.openai_api_base == NODECODE_API_BASE
+
+
+class TestAtlaraProvider:
+    """Atlara is wired as a named provider backed by ChatOpenAI."""
+
+    def test_atlara_defaults_to_atlara_base_url(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="atlara-test",
+                model_provider="atlara",
+                model_name="DeepSeek-V4.1-Flash",
+            )
+        )
+        assert gw._model.openai_api_base == ATLARA_API_BASE
+        assert gw._model.model_name == "DeepSeek-V4.1-Flash"
+        assert gw._model.openai_api_key.get_secret_value() == "atlara-test"
+
+    def test_atlara_respects_explicit_api_base(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="atlara-test",
+                model_provider="atlara",
+                model_name="DeepSeek-V4.1-Flash",
+                api_base="https://proxy.example.com/v1",
+            )
+        )
+        assert gw._model.openai_api_base == "https://proxy.example.com/v1"

@@ -36,6 +36,7 @@ dependencies = [
     "rich>=14.2.0",
     "tavily-python>=0.5.0",
     "uvicorn>=0.38.0",
+    "webrouter>=0.18,<0.19",
     "websockets>=15.0.1",
 ]
 

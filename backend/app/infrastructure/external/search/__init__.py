@@ -19,6 +19,7 @@ def get_search_engine() -> Optional[SearchEngine]:
     from app.infrastructure.external.search.serper_search import SerperSearchEngine
     from app.infrastructure.external.search.youcom_search import YouComSearchEngine
     from app.infrastructure.external.search.keenable_search import KeenableSearchEngine
+    from app.infrastructure.external.search.webrouter_search import WebRouterSearchEngine
     from app.infrastructure.external.search.custom_search import CustomSearchEngine
 
     settings = get_settings()
@@ -74,6 +75,10 @@ def get_search_engine() -> Optional[SearchEngine]:
             "API key" if settings.keenable_api_key else "keyless public endpoint",
         )
         return KeenableSearchEngine(api_key=settings.keenable_api_key)
+    elif settings.search_provider == "webrouter":
+        # Keyless; tries several search providers in order until one answers
+        logger.info("Initializing WebRouter Search Engine (keyless)")
+        return WebRouterSearchEngine()
     elif settings.search_provider == "custom":
         if settings.search_api_url:
             logger.info(f"Initializing Custom Search Engine (url={settings.search_api_url})")

@@ -163,7 +163,7 @@ API_KEY=sk-...
 
 | 配置项 | 默认值 | 是否必需 | 说明 |
 |--------|--------|----------|------|
-| `SEARCH_PROVIDER` | `bing_web` | 否 | 搜索引擎提供商（`baidu`、`baidu_web`、`google`、`bing`、`bing_web`、`tavily`、`serper`、`youcom`、`keenable` 或 `custom`） |
+| `SEARCH_PROVIDER` | `bing_web` | 否 | 搜索引擎提供商（`baidu`、`baidu_web`、`google`、`bing`、`bing_web`、`tavily`、`serper`、`youcom`、`keenable`、`webrouter` 或 `custom`） |
 
 #### 百度搜索配置
 
@@ -225,6 +225,10 @@ API_KEY=sk-...
 | 配置项 | 默认值 | 是否必需 | 说明 |
 |--------|--------|----------|------|
 | `KEENABLE_API_KEY` | - | 否 | 可选的 Keenable API 密钥，用于提高调用额度，从 [keenable.ai](https://keenable.ai) 获取 |
+
+#### WebRouter 搜索配置
+
+仅当 `SEARCH_PROVIDER=webrouter` 时使用。[WebRouter](https://github.com/Nimbleway/webrouter) 无需 API 密钥，也无需其他配置：它按顺序尝试多个免密钥搜索服务（Nimble 优先），直到有一个返回结果，因此每次查询会发送到它尝试过的服务。它不会从环境变量读取任何搜索服务的 API 密钥。
 
 #### 自定义搜索 API 配置
 

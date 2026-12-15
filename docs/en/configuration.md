@@ -163,7 +163,7 @@ API_KEY=sk-...
 
 | Configuration | Default Value | Required | Description |
 |---------------|---------------|----------|-------------|
-| `SEARCH_PROVIDER` | `bing_web` | No | Search engine provider (`baidu`, `baidu_web`, `google`, `bing`, `bing_web`, `tavily`, `serper`, `youcom`, `keenable`, or `custom`) |
+| `SEARCH_PROVIDER` | `bing_web` | No | Search engine provider (`baidu`, `baidu_web`, `google`, `bing`, `bing_web`, `tavily`, `serper`, `youcom`, `keenable`, `webrouter`, or `custom`) |
 
 #### Baidu Search Configuration
 
@@ -225,6 +225,10 @@ Used only when `SEARCH_PROVIDER=keenable`. Keenable is a web search API for agen
 | Configuration | Default Value | Required | Description |
 |---------------|---------------|----------|-------------|
 | `KEENABLE_API_KEY` | - | No | Optional Keenable API key for higher rate limits, get from [keenable.ai](https://keenable.ai) |
+
+#### WebRouter Search Configuration
+
+Used only when `SEARCH_PROVIDER=webrouter`. [WebRouter](https://github.com/Nimbleway/webrouter) needs no API key and no other settings: it tries keyless search providers in order (Nimble first) until one answers, so each query goes to the providers it tries. It never reads provider API keys from the environment.
 
 #### Custom Search API Configuration
 

@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.domain.models.message import LLMMessage, Role, ToolCall
 from app.infrastructure.external.llm.langchain_llm import (
     ATLARA_API_BASE,
+    INFER_API_BASE,
     NODECODE_API_BASE,
     ORCAROUTER_API_BASE,
     LangchainLLM,
@@ -158,6 +159,34 @@ class TestAtlaraProvider:
                 api_key="atlara-test",
                 model_provider="atlara",
                 model_name="DeepSeek-V4.1-Flash",
+                api_base="https://proxy.example.com/v1",
+            )
+        )
+        assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+
+class TestInferProvider:
+    """Infer is wired as a named provider backed by ChatOpenAI."""
+
+    def test_infer_defaults_to_infer_base_url(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="infer-test",
+                model_provider="infer",
+                model_name="infer/claude-sonnet-5-5:low-cost",
+            )
+        )
+        assert gw._model.openai_api_base == INFER_API_BASE
+        # The route suffix is part of the model ID and must reach the API unchanged.
+        assert gw._model.model_name == "infer/claude-sonnet-5-5:low-cost"
+        assert gw._model.openai_api_key.get_secret_value() == "infer-test"
+
+    def test_infer_respects_explicit_api_base(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="infer-test",
+                model_provider="infer",
+                model_name="infer/claude-sonnet-5-5:low-cost",
                 api_base="https://proxy.example.com/v1",
             )
         )

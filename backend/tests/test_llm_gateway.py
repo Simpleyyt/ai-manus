@@ -12,6 +12,7 @@ from app.infrastructure.external.llm.langchain_llm import (
     ATLARA_API_BASE,
     NODECODE_API_BASE,
     ORCAROUTER_API_BASE,
+    STRAITLY_API_BASE,
     LangchainLLM,
 )
 
@@ -158,6 +159,33 @@ class TestAtlaraProvider:
                 api_key="atlara-test",
                 model_provider="atlara",
                 model_name="DeepSeek-V4.1-Flash",
+                api_base="https://proxy.example.com/v1",
+            )
+        )
+        assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+
+class TestStraitlyProvider:
+    """Straitly is wired as a named provider backed by ChatOpenAI."""
+
+    def test_straitly_defaults_to_straitly_base_url(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="straitly-test",
+                model_provider="straitly",
+                model_name="claude-sonnet-5-5",
+            )
+        )
+        assert gw._model.openai_api_base == STRAITLY_API_BASE
+        assert gw._model.model_name == "claude-sonnet-5-5"
+        assert gw._model.openai_api_key.get_secret_value() == "straitly-test"
+
+    def test_straitly_respects_explicit_api_base(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="straitly-test",
+                model_provider="straitly",
+                model_name="claude-sonnet-5-5",
                 api_base="https://proxy.example.com/v1",
             )
         )

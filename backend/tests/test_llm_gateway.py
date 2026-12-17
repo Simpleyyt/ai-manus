@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.domain.models.message import LLMMessage, Role, ToolCall
 from app.infrastructure.external.llm.langchain_llm import (
     ATLARA_API_BASE,
+    HOPSCOTCH_API_BASE,
     NODECODE_API_BASE,
     ORCAROUTER_API_BASE,
     LangchainLLM,
@@ -158,6 +159,33 @@ class TestAtlaraProvider:
                 api_key="atlara-test",
                 model_provider="atlara",
                 model_name="DeepSeek-V4.1-Flash",
+                api_base="https://proxy.example.com/v1",
+            )
+        )
+        assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+
+class TestHopscotchProvider:
+    """Hopscotch is wired as a named provider backed by ChatOpenAI."""
+
+    def test_hopscotch_defaults_to_hopscotch_base_url(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="hopscotch-test",
+                model_provider="hopscotch",
+                model_name="z-ai/glm-5.3",
+            )
+        )
+        assert gw._model.openai_api_base == HOPSCOTCH_API_BASE
+        assert gw._model.model_name == "z-ai/glm-5.3"
+        assert gw._model.openai_api_key.get_secret_value() == "hopscotch-test"
+
+    def test_hopscotch_respects_explicit_api_base(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="hopscotch-test",
+                model_provider="hopscotch",
+                model_name="z-ai/glm-5.3",
                 api_base="https://proxy.example.com/v1",
             )
         )

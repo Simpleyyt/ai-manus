@@ -38,6 +38,10 @@ ORCAROUTER_API_BASE = "https://api.orcarouter.ai/v1"
 # ``nodecode-cyber-v1``), so it plugs into LangChain's OpenAI chat model.
 NODECODE_API_BASE = "https://api.nodecode.ai/v1"
 
+# Default base URL for the Atlara API (local-first, OpenAI-compatible, e.g.
+# ``DeepSeek-V4.1-Flash``), so it plugs into LangChain's OpenAI chat model.
+ATLARA_API_BASE = "https://api.atlara.ai/v1"
+
 # Default base URL for the Atlas Cloud gateway, an OpenAI-compatible API that
 # serves many models under a ``provider/model`` namespace (e.g.
 # ``deepseek-ai/deepseek-v4-flash``).
@@ -75,6 +79,10 @@ class LangchainLLM:
         elif provider == "nodecode":
             kwargs["model_provider"] = "openai"
             kwargs["base_url"] = settings.api_base or NODECODE_API_BASE
+            provider = "openai"
+        elif provider == "atlara":
+            kwargs["model_provider"] = "openai"
+            kwargs["base_url"] = settings.api_base or ATLARA_API_BASE
             provider = "openai"
         # Atlas Cloud is handled the same way as OrcaRouter above.
         elif provider == "atlascloud":

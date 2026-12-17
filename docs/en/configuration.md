@@ -13,7 +13,7 @@
 
 | Configuration | Default Value | Required | Description |
 |---------------|---------------|----------|-------------|
-| `MODEL_PROVIDER` | `openai` | No | Model provider that selects the underlying LLM integration (e.g. `openai`, `deepseek`, `anthropic`, `ollama`, `orcarouter`, `nodecode`, `atlascloud`); only used when `LLM_PROVIDER=langchain` |
+| `MODEL_PROVIDER` | `openai` | No | Model provider that selects the underlying LLM integration (e.g. `openai`, `deepseek`, `anthropic`, `ollama`, `orcarouter`, `nodecode`, `atlara`, `atlascloud`); only used when `LLM_PROVIDER=langchain` |
 | `MODEL_NAME` | `deepseek-chat` | Yes | Name of the model to use |
 | `TEMPERATURE` | `0.7` | No | Randomness level of model responses, range 0-1 |
 | `MAX_TOKENS` | `2000` | No | Maximum number of tokens in model response |
@@ -34,6 +34,7 @@ The following providers are built in (their LangChain integration packages are p
 | `ollama` | Open-source models served locally by Ollama | `langchain-ollama` |
 | `orcarouter` | OrcaRouter gateway (OpenAI-compatible, exposes a `provider/model` model namespace); defaults to `https://api.orcarouter.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
 | `nodecode` | [Nodecode](https://nodecode.ai/docs/cyber) Cyber v1 API (OpenAI-compatible); defaults to `https://api.nodecode.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
+| `atlara` | [Atlara](https://atlara.ai) local-first API (OpenAI-compatible; one key for open models and Claude, GPT and Gemini); defaults to `https://api.atlara.ai/v1`, overridable via `API_BASE`; keys at https://cloud.atlara.ai | `langchain-openai` |
 | `atlascloud` | Atlas Cloud gateway (OpenAI-compatible, exposes a `provider/model` model namespace); defaults to `https://api.atlascloud.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
 
 **Examples:**
@@ -92,11 +93,19 @@ The following providers are built in (their LangChain integration packages are p
   # API_BASE can be omitted to use the default https://api.nodecode.ai/v1; set it to override
   ```
 
+- **Atlara**
+  ```env
+  MODEL_PROVIDER=atlara
+  MODEL_NAME=DeepSeek-V4.1-Flash
+  API_KEY=...
+  # API_BASE can be omitted to use the default https://api.atlara.ai/v1; model IDs are case-sensitive
+  ```
+
 - **Atlas Cloud**
   ```env
   MODEL_PROVIDER=atlascloud
   MODEL_NAME=deepseek-ai/deepseek-v4-flash
-  API_KEY=...   # create one at https://console.atlascloud.ai/api-keys
+  API_KEY=...   # create one at https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=ai-manus
   # API_BASE can be omitted to use the default https://api.atlascloud.ai/v1
   ```
 

@@ -13,7 +13,7 @@
 
 | 配置项 | 默认值 | 是否必需 | 说明 |
 |--------|--------|----------|------|
-| `MODEL_PROVIDER` | `openai` | 否 | 模型提供商，决定底层使用哪个 LLM 集成（如 `openai`、`deepseek`、`anthropic`、`ollama`、`orcarouter`、`nodecode`、`atlascloud`），仅在 `LLM_PROVIDER=langchain` 时生效 |
+| `MODEL_PROVIDER` | `openai` | 否 | 模型提供商，决定底层使用哪个 LLM 集成（如 `openai`、`deepseek`、`anthropic`、`ollama`、`orcarouter`、`nodecode`、`atlara`、`atlascloud`），仅在 `LLM_PROVIDER=langchain` 时生效 |
 | `MODEL_NAME` | `deepseek-chat` | 是 | 要使用的模型名称 |
 | `TEMPERATURE` | `0.7` | 否 | 模型响应的随机性程度，范围 0-1 |
 | `MAX_TOKENS` | `2000` | 否 | 模型响应的最大 token 数量 |
@@ -34,6 +34,7 @@
 | `ollama` | 本地 Ollama 运行的开源模型 | `langchain-ollama` |
 | `orcarouter` | OrcaRouter 网关（OpenAI 兼容，暴露 `provider/model` 模型命名空间），默认端点 `https://api.orcarouter.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
 | `nodecode` | [Nodecode](https://nodecode.ai/docs/cyber) Cyber v1 API（OpenAI 兼容），默认端点 `https://api.nodecode.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
+| `atlara` | [Atlara](https://atlara.ai) 本地优先的 API（OpenAI 兼容，一个密钥即可使用开源模型及 Claude、GPT、Gemini），默认端点 `https://api.atlara.ai/v1`，可用 `API_BASE` 覆盖；密钥在 https://cloud.atlara.ai 获取 | `langchain-openai` |
 | `atlascloud` | Atlas Cloud 网关（OpenAI 兼容，暴露 `provider/model` 模型命名空间），默认端点 `https://api.atlascloud.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
 
 **配置示例：**
@@ -92,11 +93,19 @@
   # API_BASE 可省略，默认指向 https://api.nodecode.ai/v1；如需覆盖可手动设置
   ```
 
+- **Atlara**
+  ```env
+  MODEL_PROVIDER=atlara
+  MODEL_NAME=DeepSeek-V4.1-Flash
+  API_KEY=...
+  # API_BASE 可省略，默认指向 https://api.atlara.ai/v1；模型 ID 区分大小写
+  ```
+
 - **Atlas Cloud**
   ```env
   MODEL_PROVIDER=atlascloud
   MODEL_NAME=deepseek-ai/deepseek-v4-flash
-  API_KEY=...   # 在 https://console.atlascloud.ai/api-keys 创建
+  API_KEY=...   # 在 https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=ai-manus 创建
   # API_BASE 可省略，默认指向 https://api.atlascloud.ai/v1
   ```
 

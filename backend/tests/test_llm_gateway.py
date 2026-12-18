@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.domain.models.message import LLMMessage, Role, ToolCall
 from app.infrastructure.external.llm.langchain_llm import (
     ATLARA_API_BASE,
+    BF16_API_BASE,
     NODECODE_API_BASE,
     ORCAROUTER_API_BASE,
     LangchainLLM,
@@ -162,3 +163,51 @@ class TestAtlaraProvider:
             )
         )
         assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+
+class TestBf16Provider:
+    """bf16.ai is wired as a named provider backed by ChatOpenAI."""
+
+    def test_bf16_defaults_to_bf16_base_url(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="bf16-test",
+                model_provider="bf16",
+                model_name="bf16/auto",
+            )
+        )
+        assert gw._model.openai_api_base == BF16_API_BASE
+        assert gw._model.model_name == "bf16/auto"
+        assert gw._model.openai_api_key.get_secret_value() == "bf16-test"
+
+    def test_bf16_preserves_routed_model_id(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="bf16-test",
+                model_provider="bf16",
+                model_name="bf16/auto:coding",
+            )
+        )
+        assert gw._model.openai_api_base == BF16_API_BASE
+        assert gw._model.model_name == "bf16/auto:coding"
+
+    def test_bf16_respects_explicit_api_base(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="bf16-test",
+                model_provider="bf16",
+                model_name="deepseek/deepseek-v4.1-flash-uncensored",
+                api_base="https://proxy.example.com/v1",
+            )
+        )
+        assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+    def test_bf16_provider_is_case_insensitive(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="bf16-test",
+                model_provider="BF16",
+                model_name="bf16/auto",
+            )
+        )
+        assert gw._model.openai_api_base == BF16_API_BASE

@@ -1,4 +1,6 @@
 import os
+import re
+import hashlib
 import logging
 from typing import Dict, Any, List, Optional
 from contextlib import AsyncExitStack
@@ -15,6 +17,24 @@ from app.domain.models.mcp_config import MCPConfig, MCPServerConfig
 
 logger = logging.getLogger(__name__)
 
+# Providers accept function names matching ^[a-zA-Z0-9_-]{1,64}$
+_INVALID_NAME_CHARS = re.compile(r"[^a-zA-Z0-9_-]")
+_MAX_TOOL_NAME_LEN = 64
+
+
+def _provider_tool_name(server_name: str, tool_name: str, taken: Dict[str, Any]) -> str:
+    """Build a provider-valid, unique function name for an MCP tool."""
+    if server_name.startswith('mcp_'):
+        full = f"{server_name}_{tool_name}"
+    else:
+        full = f"mcp_{server_name}_{tool_name}"
+    name = _INVALID_NAME_CHARS.sub("_", full)
+    if len(name) <= _MAX_TOOL_NAME_LEN and name not in taken:
+        return name
+    # Hash of the raw pair keeps truncated / sanitised names distinct
+    digest = hashlib.sha1(f"{server_name}\0{tool_name}".encode("utf-8")).hexdigest()[:8]
+    return f"{name[:_MAX_TOOL_NAME_LEN - 9]}_{digest}"
+
 
 class MCPClientManager:
     """MCP 客户端管理器"""
@@ -23,6 +43,8 @@ class MCPClientManager:
         self._clients: Dict[str, ClientSession] = {}
         self._exit_stack = AsyncExitStack()
         self._tools_cache: Dict[str, List[MCPToolkit]] = {}
+        # provider-facing tool name -> (server name, original tool name)
+        self._tool_index: Dict[str, tuple[str, str]] = {}
         self._initialized = False
         self._config = config
     
@@ -221,14 +243,12 @@ class MCPClientManager:
     async def get_all_tools(self) -> List[Dict[str, Any]]:
         """获取所有 MCP 工具"""
         all_tools = []
+        self._tool_index = {}
         
         for server_name, tools in self._tools_cache.items():
             for tool in tools:
-                # 生成工具名称，避免重复的 mcp_ 前缀
-                if server_name.startswith('mcp_'):
-                    tool_name = f"{server_name}_{tool.name}"
-                else:
-                    tool_name = f"mcp_{server_name}_{tool.name}"
+                tool_name = _provider_tool_name(server_name, tool.name, self._tool_index)
+                self._tool_index[tool_name] = (server_name, tool.name)
                 
                 # 转换为标准工具格式
                 tool_schema = {
@@ -246,20 +266,10 @@ class MCPClientManager:
     async def call_tool(self, tool_name: str, arguments: Dict[str, Any]) -> ToolResult:
         """调用 MCP 工具"""
         try:
-            # 解析工具名称
-            server_name = None
-            original_tool_name = None
-            
-            # 查找匹配的服务器名称
-            for srv_name in self._config.mcpServers.keys():
-                expected_prefix = srv_name if srv_name.startswith('mcp_') else f"mcp_{srv_name}"
-                if tool_name.startswith(f"{expected_prefix}_"):
-                    server_name = srv_name
-                    original_tool_name = tool_name[len(expected_prefix) + 1:]
-                    break
-            
-            if not server_name or not original_tool_name:
+            # 按注册表解析：前缀匹配会把 a_b 服务器的工具误判给 a 服务器
+            if tool_name not in self._tool_index:
                 raise ValueError(f"无法解析 MCP 工具名称: {tool_name}")
+            server_name, original_tool_name = self._tool_index[tool_name]
             
             # 获取客户端会话
             session = self._clients.get(server_name)

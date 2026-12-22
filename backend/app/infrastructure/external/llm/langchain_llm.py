@@ -42,6 +42,10 @@ NODECODE_API_BASE = "https://api.nodecode.ai/v1"
 # ``DeepSeek-V4.1-Flash``), so it plugs into LangChain's OpenAI chat model.
 ATLARA_API_BASE = "https://api.atlara.ai/v1"
 
+# Default base URL for the Fluence Inference API (OpenAI-compatible, e.g.
+# ``deepseek/deepseek-v4.1-flash``), so it plugs into LangChain's OpenAI chat model.
+FLUENCE_API_BASE = "https://api.fluence.cloud/v1"
+
 
 class LangchainLLM:
     """Concrete :class:`LLM` gateway backed by LangChain chat models."""
@@ -78,6 +82,10 @@ class LangchainLLM:
         elif provider == "atlara":
             kwargs["model_provider"] = "openai"
             kwargs["base_url"] = settings.api_base or ATLARA_API_BASE
+            provider = "openai"
+        elif provider == "fluence":
+            kwargs["model_provider"] = "openai"
+            kwargs["base_url"] = settings.api_base or FLUENCE_API_BASE
             provider = "openai"
         # Pass the key explicitly: relying on the OPENAI_API_KEY env bridge in
         # get_settings() breaks any Settings-injected construction (tests,

@@ -6,10 +6,14 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Set hostname to sandbox
 ENV HOSTNAME=sandbox
 
-# Configure apt source to use Aliyun mirror
-RUN sed -i 's|http://archive.ubuntu.com/ubuntu/|http://mirrors.aliyun.com/ubuntu/|g' /etc/apt/sources.list && \
+# Keep Aliyun as the default for local builds. CI can opt in to the Ubuntu
+# sources already configured by the base image.
+ARG USE_DEFAULT_UBUNTU_APT_SOURCES=false
+RUN if [ "$USE_DEFAULT_UBUNTU_APT_SOURCES" != "true" ]; then \
+    sed -i 's|http://archive.ubuntu.com/ubuntu/|http://mirrors.aliyun.com/ubuntu/|g' /etc/apt/sources.list && \
     sed -i 's|http://security.ubuntu.com/ubuntu/|http://mirrors.aliyun.com/ubuntu/|g' /etc/apt/sources.list && \
-    sed -i 's|http://ports.ubuntu.com/ubuntu-ports/|http://mirrors.aliyun.com/ubuntu-ports/|g' /etc/apt/sources.list
+    sed -i 's|http://ports.ubuntu.com/ubuntu-ports/|http://mirrors.aliyun.com/ubuntu-ports/|g' /etc/apt/sources.list; \
+    fi
 
 # Update and install basic tools
 RUN apt-get update && apt-get install -y \

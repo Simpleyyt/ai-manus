@@ -298,3 +298,60 @@ class TestDynamicMcpTools:
         assert isinstance(found, Tool)
         assert found.toolkit is toolkit
         assert toolkit.get_tool_schemas()[0]["function"]["name"] == "mcp_server_lookup"
+
+
+class TestMcpToolNames:
+    """Function names must satisfy ^[a-zA-Z0-9_-]{1,64}$ and route to the right server."""
+
+    @staticmethod
+    def _manager(servers):
+        import re
+        from types import SimpleNamespace
+        from app.domain.services.tools.mcp import MCPClientManager
+
+        manager = MCPClientManager(SimpleNamespace(mcpServers={name: None for name in servers}))
+        manager._tools_cache = {
+            name: [SimpleNamespace(name=t, description="d", inputSchema={"type": "object", "properties": {}})
+                   for t in tools]
+            for name, tools in servers.items()
+        }
+        return manager, re.compile(r"^[a-zA-Z0-9_-]{1,64}$")
+
+    async def test_names_are_valid_for_provider(self):
+        # A server key with a space / dot and a long upstream tool name were sent verbatim.
+        manager, valid = self._manager({
+            "my server": ["lookup"],
+            "docs.v2": ["search"],
+            "atlassian": ["confluence_search_pages_by_label_in_space_with_ancestors_and_labels"],
+        })
+        names = [t["function"]["name"] for t in await manager.get_all_tools()]
+        assert all(valid.match(n) for n in names), names
+        assert len(set(names)) == len(names)
+
+    async def test_truncated_names_do_not_collide(self):
+        long_a = "x" * 70 + "_alpha"
+        long_b = "x" * 70 + "_beta"
+        manager, valid = self._manager({"srv": [long_a, long_b]})
+        names = [t["function"]["name"] for t in await manager.get_all_tools()]
+        assert all(valid.match(n) for n in names), names
+        assert len(set(names)) == 2
+
+    async def test_prefix_sharing_servers_route_to_own_session(self):
+        # Servers "github" and "github_enterprise" both exposing "search": the
+        # call for mcp_github_enterprise_search was dispatched to "github".
+        from types import SimpleNamespace
+
+        manager, _ = self._manager({"github": ["search"], "github_enterprise": ["search"]})
+        calls = []
+
+        def session(label):
+            async def call_tool(name, args):
+                calls.append((label, name))
+                return SimpleNamespace(content=[SimpleNamespace(text=label)])
+            return SimpleNamespace(call_tool=call_tool)
+
+        manager._clients = {"github": session("github"), "github_enterprise": session("ghe")}
+        await manager.get_all_tools()
+        result = await manager.call_tool("mcp_github_enterprise_search", {})
+        assert result.success
+        assert calls == [("ghe", "search")]

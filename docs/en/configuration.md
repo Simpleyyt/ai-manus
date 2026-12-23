@@ -13,7 +13,7 @@
 
 | Configuration | Default Value | Required | Description |
 |---------------|---------------|----------|-------------|
-| `MODEL_PROVIDER` | `openai` | No | Model provider that selects the underlying LLM integration (e.g. `openai`, `deepseek`, `anthropic`, `ollama`, `orcarouter`, `nodecode`, `atlara`); only used when `LLM_PROVIDER=langchain` |
+| `MODEL_PROVIDER` | `openai` | No | Model provider that selects the underlying LLM integration (e.g. `openai`, `deepseek`, `anthropic`, `ollama`, `orcarouter`, `nodecode`, `atlara`, `hopscotch`); only used when `LLM_PROVIDER=langchain` |
 | `MODEL_NAME` | `deepseek-chat` | Yes | Name of the model to use |
 | `TEMPERATURE` | `0.7` | No | Randomness level of model responses, range 0-1 |
 | `MAX_TOKENS` | `2000` | No | Maximum number of tokens in model response |
@@ -35,6 +35,7 @@ The following providers are built in (their LangChain integration packages are p
 | `orcarouter` | OrcaRouter gateway (OpenAI-compatible, exposes a `provider/model` model namespace); defaults to `https://api.orcarouter.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
 | `nodecode` | [Nodecode](https://nodecode.ai/docs/cyber) Cyber v1 API (OpenAI-compatible); defaults to `https://api.nodecode.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
 | `atlara` | [Atlara](https://atlara.ai) local-first API (OpenAI-compatible; one key for open models and Claude, GPT and Gemini); defaults to `https://api.atlara.ai/v1`, overridable via `API_BASE`; keys at https://cloud.atlara.ai | `langchain-openai` |
+| `hopscotch` | [Hopscotch](https://docs.hopscotchlabs.ai/integrations/overview) LLM router (OpenAI-compatible; `provider/model` model ids such as `z-ai/glm-5.3`); defaults to `https://api.hopscotchlabs.ai/v1`, overridable via `API_BASE`; keys at https://platform.hopscotchlabs.ai/keys | `langchain-openai` |
 
 **Examples:**
 
@@ -98,6 +99,14 @@ The following providers are built in (their LangChain integration packages are p
   MODEL_NAME=DeepSeek-V4.1-Flash
   API_KEY=...
   # API_BASE can be omitted to use the default https://api.atlara.ai/v1; model IDs are case-sensitive
+  ```
+
+- **Hopscotch**
+  ```env
+  MODEL_PROVIDER=hopscotch
+  MODEL_NAME=z-ai/glm-5.3
+  API_KEY=...
+  # API_BASE can be omitted to use the default https://api.hopscotchlabs.ai/v1; GET /v1/models lists the model IDs
   ```
 
 > **Adding more providers**: `init_chat_model` also supports Google Gemini, AWS Bedrock, Azure OpenAI, Mistral and many more. Just add the matching `langchain-xxx` integration package (e.g. `langchain-google-genai`) to `backend/pyproject.toml`, rebuild the images (`./build.sh` or `./dev.sh build`), and set `MODEL_PROVIDER` accordingly. See the [LangChain `init_chat_model` docs](https://python.langchain.com/api_reference/langchain/chat_models/langchain.chat_models.base.init_chat_model.html) for the full list of providers and names.

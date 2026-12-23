@@ -13,7 +13,7 @@
 
 | 配置项 | 默认值 | 是否必需 | 说明 |
 |--------|--------|----------|------|
-| `MODEL_PROVIDER` | `openai` | 否 | 模型提供商，决定底层使用哪个 LLM 集成（如 `openai`、`deepseek`、`anthropic`、`ollama`、`orcarouter`、`nodecode`、`atlara`），仅在 `LLM_PROVIDER=langchain` 时生效 |
+| `MODEL_PROVIDER` | `openai` | 否 | 模型提供商，决定底层使用哪个 LLM 集成（如 `openai`、`deepseek`、`anthropic`、`ollama`、`orcarouter`、`nodecode`、`atlara`、`infer`），仅在 `LLM_PROVIDER=langchain` 时生效 |
 | `MODEL_NAME` | `deepseek-chat` | 是 | 要使用的模型名称 |
 | `TEMPERATURE` | `0.7` | 否 | 模型响应的随机性程度，范围 0-1 |
 | `MAX_TOKENS` | `2000` | 否 | 模型响应的最大 token 数量 |
@@ -35,6 +35,7 @@
 | `orcarouter` | OrcaRouter 网关（OpenAI 兼容，暴露 `provider/model` 模型命名空间），默认端点 `https://api.orcarouter.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
 | `nodecode` | [Nodecode](https://nodecode.ai/docs/cyber) Cyber v1 API（OpenAI 兼容），默认端点 `https://api.nodecode.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
 | `atlara` | [Atlara](https://atlara.ai) 本地优先的 API（OpenAI 兼容，一个密钥即可使用开源模型及 Claude、GPT、Gemini），默认端点 `https://api.atlara.ai/v1`，可用 `API_BASE` 覆盖；密钥在 https://cloud.atlara.ai 获取 | `langchain-openai` |
+| `infer` | [Infer](https://infer.flow7.org) 预付费 API（OpenAI 兼容；可调用 GPT、Claude、Gemini、Grok 模型，每个模型最多四条线路，由模型 ID 后缀 `:low-cost`、`:balanced`、`:stable` 或 `:official` 选择），默认端点 `https://infer.flow7.org/v1`，可用 `API_BASE` 覆盖；密钥在 https://infer.flow7.org/app#/keys 获取 | `langchain-openai` |
 
 **配置示例：**
 
@@ -98,6 +99,14 @@
   MODEL_NAME=DeepSeek-V4.1-Flash
   API_KEY=...
   # API_BASE 可省略，默认指向 https://api.atlara.ai/v1；模型 ID 区分大小写
+  ```
+
+- **Infer**
+  ```env
+  MODEL_PROVIDER=infer
+  MODEL_NAME=infer/claude-sonnet-5-5:low-cost
+  API_KEY=...
+  # API_BASE 可省略，默认指向 https://infer.flow7.org/v1；模型 ID 列表见 https://infer.flow7.org/models
   ```
 
 > **接入更多提供商**：`init_chat_model` 还支持 Google Gemini、AWS Bedrock、Azure OpenAI、Mistral 等更多提供商。只需在 `backend/pyproject.toml` 增加对应的 `langchain-xxx` 集成包（如 `langchain-google-genai`）并重新构建镜像（`./build.sh` 或 `./dev.sh build`），再将 `MODEL_PROVIDER` 设为对应值即可。完整的提供商列表与命名参见 [LangChain `init_chat_model` 文档](https://python.langchain.com/api_reference/langchain/chat_models/langchain.chat_models.base.init_chat_model.html)。

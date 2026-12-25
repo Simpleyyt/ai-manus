@@ -5,6 +5,7 @@ from fastapi import Request, Header, HTTPException, status, Depends, Query
 from starlette.websockets import WebSocket
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from app.infrastructure.external.file.gridfsfile import get_file_storage
+from app.infrastructure.external.memory import get_memory_provider
 from app.infrastructure.external.search import get_search_engine
 from app.domain.models.user import User, UserRole
 from app.domain.models.auth_session import CredentialSource
@@ -77,6 +78,8 @@ def get_agent_service() -> AgentService:
     search_engine = get_search_engine()
     mcp_repository = FileMCPRepository()
     llm = get_llm()
+    memory_provider = get_memory_provider()
+    settings = get_settings()
     
     # Register the factory used to rebuild task runners on the execution side.
     # For the local backend the runner is rebuilt in this process; for the
@@ -91,6 +94,8 @@ def get_agent_service() -> AgentService:
         search_engine=search_engine,
         project_repository=MongoProjectRepository(),
         skill_runtime_service=get_skill_runtime_service(),
+        memory_provider=memory_provider,
+        memory_project=settings.claude_mem_project,
     ))
     
     # Create AgentService instance
@@ -104,6 +109,7 @@ def get_agent_service() -> AgentService:
         mcp_repository=mcp_repository,
         llm=llm,
         file_favorite_repository=MongoFileFavoriteRepository(),
+        memory_provider=memory_provider,
     )
 
 

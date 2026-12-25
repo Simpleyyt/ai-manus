@@ -29,6 +29,7 @@ from app.domain.external.browser import Browser
 from app.domain.external.search import SearchEngine
 from app.domain.external.file import FileStorage
 from app.domain.external.llm import LLM
+from app.domain.external.memory import MemoryProvider
 from app.domain.repositories.agent_repository import AgentRepository
 from app.domain.external.task import TaskRunner, TaskRunnerFactory, Task
 from app.domain.repositories.session_repository import SessionRepository
@@ -75,6 +76,8 @@ class AgentTaskRunner(TaskRunner):
         search_engine: Optional[SearchEngine] = None,
         project_repository: Optional[ProjectRepository] = None,
         skill_runtime_service: Optional[SkillRuntimeService] = None,
+        memory_provider: Optional[MemoryProvider] = None,
+        memory_project: Optional[str] = None,
     ):
         self._session_id = session_id
         self._agent_id = agent_id
@@ -101,6 +104,8 @@ class AgentTaskRunner(TaskRunner):
             self._llm,
             self._search_engine,
             project_repository=self._project_repository,
+            memory_provider=memory_provider,
+            memory_project=memory_project,
         )
         # Snapshot file contents before mutating file tools (for Diff/Original views).
         self._file_old_by_call: Dict[str, str] = {}
@@ -262,6 +267,14 @@ class AgentTaskRunner(TaskRunner):
                     if file_path:
                         event.function_args = {**(event.function_args or {}), "file": file_path}
                     event.tool_content = FileToolContent(content=content)
+                elif event.tool_name == "claude_mem":
+                    result = event.function_result
+                    if result is not None and getattr(result, "data", None) is not None:
+                        event.tool_content = McpToolContent(result=result.data)
+                    elif hasattr(result, "model_dump"):
+                        event.tool_content = McpToolContent(result=result.model_dump())
+                    else:
+                        event.tool_content = McpToolContent(result=str(result))
                 elif event.tool_name == "mcp":
                     logger.debug(f"Processing MCP tool event: function_result={event.function_result}")
                     if event.function_result:
@@ -526,6 +539,8 @@ class AgentTaskRunnerFactory(TaskRunnerFactory):
         search_engine: Optional[SearchEngine] = None,
         project_repository: Optional[ProjectRepository] = None,
         skill_runtime_service: Optional[SkillRuntimeService] = None,
+        memory_provider: Optional[MemoryProvider] = None,
+        memory_project: Optional[str] = None,
     ):
         self._agent_repository = agent_repository
         self._session_repository = session_repository
@@ -536,6 +551,8 @@ class AgentTaskRunnerFactory(TaskRunnerFactory):
         self._search_engine = search_engine
         self._project_repository = project_repository
         self._skill_runtime_service = skill_runtime_service
+        self._memory_provider = memory_provider
+        self._memory_project = memory_project
 
     @staticmethod
     def build_params(session_id: str, agent_id: str, user_id: str, sandbox_id: str) -> Dict[str, Any]:
@@ -568,4 +585,6 @@ class AgentTaskRunnerFactory(TaskRunnerFactory):
             search_engine=self._search_engine,
             project_repository=self._project_repository,
             skill_runtime_service=self._skill_runtime_service,
+            memory_provider=self._memory_provider,
+            memory_project=self._memory_project,
         )

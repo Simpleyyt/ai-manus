@@ -4,6 +4,7 @@ from typing import AsyncGenerator, Optional
 
 from app.domain.external.browser import Browser
 from app.domain.external.llm import LLM
+from app.domain.external.memory import MemoryProvider
 from app.domain.external.sandbox import Sandbox
 from app.domain.external.search import SearchEngine
 from app.domain.models.event import (
@@ -27,6 +28,7 @@ from app.domain.services.flows.base import BaseFlow
 from app.domain.services.plan_progress import mark_first_step_running
 from app.domain.services.prompts.execution import can_skip_summarize
 from app.domain.services.tools.browser import BrowserToolkit
+from app.domain.services.tools.claude_mem import ClaudeMemToolkit
 from app.domain.services.tools.file import FileToolkit
 from app.domain.services.tools.mcp import MCPToolkit
 from app.domain.services.tools.message import MessageToolkit
@@ -74,6 +76,8 @@ class PlanActFlow(BaseFlow):
         llm: LLM,
         search_engine: Optional[SearchEngine] = None,
         project_repository: Optional[ProjectRepository] = None,
+        memory_provider: Optional[MemoryProvider] = None,
+        memory_project: Optional[str] = None,
     ):
         self._agent_id = agent_id
         self._repository = agent_repository
@@ -97,6 +101,8 @@ class PlanActFlow(BaseFlow):
         ]
         if search_engine:
             tools.append(SearchToolkit(search_engine))
+        if memory_provider:
+            tools.append(ClaudeMemToolkit(memory_provider, default_project=memory_project))
 
         self.planner = PlannerAgent(
             agent_id=self._agent_id,

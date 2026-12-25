@@ -4,6 +4,7 @@ from pydantic import ValidationError
 
 from app.domain.external.browser import Browser
 from app.domain.external.llm import LLM
+from app.domain.external.memory import MemoryProvider
 from app.domain.external.sandbox import Sandbox
 from app.domain.external.search import SearchEngine
 from app.domain.models.event import (
@@ -36,6 +37,7 @@ from app.domain.services.plan_progress import (
     step_started_events,
 )
 from app.domain.services.tools.browser import BrowserToolkit
+from app.domain.services.tools.claude_mem import ClaudeMemToolkit
 from app.domain.services.tools.file import FileToolkit
 from app.domain.services.tools.mcp import MCPToolkit
 from app.domain.services.tools.message import MessageToolkit
@@ -86,6 +88,8 @@ class AgentLoopFlow(BaseFlow):
         llm: LLM,
         search_engine: Optional[SearchEngine] = None,
         project_repository: Optional[ProjectRepository] = None,
+        memory_provider: Optional[MemoryProvider] = None,
+        memory_project: Optional[str] = None,
     ):
         self._session_id = session_id
         self._session_repository = session_repository
@@ -101,6 +105,8 @@ class AgentLoopFlow(BaseFlow):
         ]
         if search_engine:
             tools.append(SearchToolkit(search_engine))
+        if memory_provider:
+            tools.append(ClaudeMemToolkit(memory_provider, default_project=memory_project))
 
         self.planner = PlannerAgent(
             agent_id=agent_id,

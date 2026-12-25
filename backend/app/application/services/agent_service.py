@@ -17,6 +17,7 @@ from app.domain.external.sandbox import Sandbox
 from app.domain.external.search import SearchEngine
 from app.domain.external.file import FileStorage
 from app.domain.external.llm import LLM
+from app.domain.external.memory import MemoryProvider
 from app.domain.repositories.agent_repository import AgentRepository
 from app.domain.external.task import Task
 from app.domain.models.file import FileInfo
@@ -39,6 +40,7 @@ class AgentService:
         llm: LLM,
         search_engine: Optional[SearchEngine] = None,
         file_favorite_repository: Optional[FileFavoriteRepository] = None,
+        memory_provider: Optional[MemoryProvider] = None,
     ):
         logger.info("Initializing AgentService")
         self._agent_repository = agent_repository
@@ -54,6 +56,7 @@ class AgentService:
             mcp_repository,
             llm,
             search_engine,
+            memory_provider=memory_provider,
         )
         self._search_engine = search_engine
         self._sandbox_cls = sandbox_cls

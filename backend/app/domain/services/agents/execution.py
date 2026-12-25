@@ -48,7 +48,7 @@ DELIVER_RESULT_TOOL = OutputTool(
 )
 
 # Toolkits that count as real step work (not chat notify/ask).
-_WORK_TOOLKITS = frozenset({"shell", "file", "browser", "search", "mcp"})
+_WORK_TOOLKITS = frozenset({"shell", "file", "browser", "search", "mcp", "claude_mem"})
 
 
 class ExecutionAgent(BaseAgent):

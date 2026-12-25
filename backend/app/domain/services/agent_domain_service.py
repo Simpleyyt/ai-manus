@@ -13,6 +13,7 @@ from app.domain.external.task import Task
 from typing import Type
 from app.domain.external.file import FileStorage
 from app.domain.external.llm import LLM
+from app.domain.external.memory import MemoryProvider
 from app.domain.models.file import FileInfo
 from app.domain.repositories.mcp_repository import MCPRepository
 
@@ -34,11 +35,13 @@ class AgentDomainService:
         mcp_repository: MCPRepository,
         llm: LLM,
         search_engine: Optional[SearchEngine] = None,
+        memory_provider: Optional[MemoryProvider] = None,
     ):
         self._repository = agent_repository
         self._session_repository = session_repository
         self._sandbox_cls = sandbox_cls
         self._search_engine = search_engine
+        self._memory_provider = memory_provider
         self._task_cls = task_cls
         self._file_storage = file_storage
         self._mcp_repository = mcp_repository

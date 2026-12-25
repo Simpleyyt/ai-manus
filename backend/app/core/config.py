@@ -138,6 +138,13 @@ class Settings(BaseSettings):
 
     # MCP configuration
     mcp_config_path: str = "/etc/mcp.json"
+
+    # Optional Claude-Mem persistent memory configuration (disabled by default)
+    claude_mem_enabled: bool = False
+    claude_mem_url: str = "http://127.0.0.1:37777"
+    claude_mem_token: str | None = None
+    claude_mem_project: str | None = None
+    claude_mem_allow_remote: bool = False
     
     # Logging configuration
     log_level: str = "INFO"

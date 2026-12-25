@@ -44,6 +44,7 @@ def _build_runner_factory():
     from app.domain.services.agent_task_runner import AgentTaskRunnerFactory
     from app.infrastructure.external.sandbox.docker_sandbox import DockerSandbox
     from app.infrastructure.external.file.gridfsfile import get_file_storage
+    from app.infrastructure.external.memory import get_memory_provider
     from app.infrastructure.external.search import get_search_engine
     from app.infrastructure.external.llm import get_llm
     from app.infrastructure.repositories.mongo_agent_repository import MongoAgentRepository
@@ -74,6 +75,8 @@ def _build_runner_factory():
         search_engine=get_search_engine(),
         project_repository=MongoProjectRepository(),
         skill_runtime_service=skill_runtime,
+        memory_provider=get_memory_provider(),
+        memory_project=get_settings().claude_mem_project,
     )
 
 

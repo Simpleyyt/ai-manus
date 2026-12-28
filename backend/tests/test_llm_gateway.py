@@ -12,6 +12,7 @@ from app.infrastructure.external.llm.langchain_llm import (
     ATLARA_API_BASE,
     NODECODE_API_BASE,
     ORCAROUTER_API_BASE,
+    VOIGHT_API_BASE,
     LangchainLLM,
 )
 
@@ -162,3 +163,40 @@ class TestAtlaraProvider:
             )
         )
         assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+
+class TestVoightProvider:
+    """Voight is wired as a named provider backed by ChatOpenAI."""
+
+    def test_voight_defaults_to_voight_base_url(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="vk_test",
+                model_provider="voight",
+                model_name="qwen/qwen3.8-27b",
+            )
+        )
+        assert gw._model.openai_api_base == VOIGHT_API_BASE
+        assert gw._model.model_name == "qwen/qwen3.8-27b"
+        assert gw._model.openai_api_key.get_secret_value() == "vk_test"
+
+    def test_voight_respects_explicit_api_base(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="vk_test",
+                model_provider="voight",
+                model_name="qwen/qwen3.8-27b",
+                api_base="https://proxy.example.com/v1",
+            )
+        )
+        assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+    def test_voight_provider_is_case_insensitive(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="vk_test",
+                model_provider="Voight",
+                model_name="qwen/qwen3.8-27b",
+            )
+        )
+        assert gw._model.openai_api_base == VOIGHT_API_BASE

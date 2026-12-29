@@ -57,6 +57,28 @@ MCP server configuration is managed through the `mcp.json` file, which contains 
 }
 ```
 
+#### Worked Example: Floo MCP Server
+
+[Floo](https://getfloo.com) is a remote MCP server that lets an agent build and run production web apps: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP. It uses the Streamable HTTP transport, so no local command or install is needed. Replace `$FLOO_KEY` with your Floo API key (or use OAuth where supported); see the [Floo MCP guide](https://getfloo.com/docs/guides/mcp) for how to get a key.
+
+```json
+{
+  "mcpServers": {
+    "floo": {
+      "url": "https://api.getfloo.com/mcp",
+      "transport": "streamable-http",
+      "enabled": true,
+      "description": "Floo - build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP",
+      "headers": {
+        "Authorization": "Bearer $FLOO_KEY"
+      }
+    }
+  }
+}
+```
+
+With this entry in `mcp.json`, the agent can call Floo's tools to create and deploy apps, provision a Postgres database, run code in sandboxes, and manage scheduled jobs and storage for the apps it builds.
+
 ### Docker Compose Configuration
 
 Configure MCP service in `docker-compose.yml`:

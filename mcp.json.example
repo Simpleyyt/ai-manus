@@ -38,6 +38,15 @@
       "transport": "streamable-http",
       "enabled": true,
       "description": "Example streamable HTTP MCP server"
+    },
+    "floo": {
+      "url": "https://api.getfloo.com/mcp",
+      "transport": "streamable-http",
+      "enabled": true,
+      "description": "Floo - build and run production web apps with your agent: hosting, Postgres, auth, scheduled jobs and storage, managed through MCP",
+      "headers": {
+        "Authorization": "Bearer $FLOO_KEY"
+      }
     }
   }
 } 

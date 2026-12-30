@@ -87,6 +87,7 @@ This project primarily relies on Docker for development and deployment, requirin
 
 Model capability requirements:
 - Supports LangChain chat model providers (default `openai`)
+  - Built-in gateways include OrcaRouter, Nodecode, Atlara and Xindu. See the [provider examples](docs/en/configuration.md) for API keys and endpoints.
 - Native **tool / function calling** (plans and step results are submitted via structured output tools such as `create_plan` / `complete_step`, not JSON-in-prompt)
 
 Deepseek and GPT models with reliable tool calling are recommended.

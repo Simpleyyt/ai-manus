@@ -68,6 +68,7 @@ https://github.com/user-attachments/assets/fa45bcac-92c7-41ce-b8f6-7d9d99747f92
 
 模型能力要求：
 - 支持 LangChain Chat Model（默认 `openai` 提供商）
+  - 内置网关包括 OrcaRouter、Nodecode、Atlara 和 Xindu。密钥和端点的设置见[提供商配置示例](docs/configuration.md)。
 - 支持原生 **Tool / Function Calling**（计划与步骤结果通过 `create_plan` / `complete_step` 等结构化输出工具提交，不再依赖 Prompt 内嵌 JSON）
 
 推荐使用具备稳定工具调用能力的 Deepseek 与 GPT 模型。

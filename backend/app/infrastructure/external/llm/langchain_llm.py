@@ -42,11 +42,13 @@ NODECODE_API_BASE = "https://api.nodecode.ai/v1"
 # Default base URL for the Atlara API (local-first, OpenAI-compatible, e.g.
 # ``DeepSeek-V4.1-Flash``), so it plugs into LangChain's OpenAI chat model.
 ATLARA_API_BASE = "https://api.atlara.ai/v1"
+XINDU_API_BASE = "https://xindu.xyz/v1"
 
 _OPENAI_GATEWAYS = {
     "orcarouter": ORCAROUTER_API_BASE,
     "nodecode": NODECODE_API_BASE,
     "atlara": ATLARA_API_BASE,
+    "xindu": XINDU_API_BASE,
 }
 
 
@@ -88,6 +90,8 @@ class LangchainLLM:
                 raise ValueError(f"API_KEY is required for {provider}")
             kwargs["model_provider"] = "openai"
             kwargs["base_url"] = _gateway_base_url(settings.api_base, _OPENAI_GATEWAYS[provider])
+            if provider == "xindu" and settings.model_name == "gpt-6.3-astra":
+                kwargs["use_responses_api"] = True
 
         # Pass the key explicitly: relying on the OPENAI_API_KEY env bridge in
         # get_settings() breaks any Settings-injected construction (tests,

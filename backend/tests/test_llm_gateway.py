@@ -4,6 +4,10 @@ Ensures the infrastructure gateway correctly converts between domain
 :class:`LLMMessage` objects and LangChain message objects in both directions,
 which is the boundary that keeps LangChain out of the domain.
 """
+import json
+
+import httpx
+import pytest
 from langchain.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
 from app.core.config import Settings
@@ -162,3 +166,58 @@ class TestAtlaraProvider:
             )
         )
         assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+
+@pytest.mark.parametrize("provider,expected", [
+    ("orcarouter", ORCAROUTER_API_BASE),
+    ("nodecode", NODECODE_API_BASE),
+    ("atlara", ATLARA_API_BASE),
+])
+def test_blank_gateway_override_uses_provider_default(provider, expected):
+    gw = LangchainLLM(settings=Settings(model_provider=provider, api_key="test", api_base="  "))
+    assert gw._model.openai_api_base == expected
+
+
+@pytest.mark.parametrize("provider", ["orcarouter", "nodecode", "atlara"])
+@pytest.mark.parametrize("key", [None, "", "  "])
+def test_named_gateway_never_inherits_openai_key(monkeypatch, provider, key):
+    monkeypatch.setenv("OPENAI_API_KEY", "unrelated")
+    with pytest.raises(ValueError, match=f"API_KEY is required for {provider}"):
+        LangchainLLM(settings=Settings(model_provider=provider, api_key=key))
+
+
+@pytest.mark.parametrize("provider,model,override,endpoint", [
+    ("atlara", "DeepSeek-V4.1-Flash", "  https://proxy.example.com/tenant/v1/chat/completions///  ",
+     "https://proxy.example.com/tenant/v1/chat/completions"),
+])
+def test_gateway_sends_one_chat_path_and_the_configured_key(monkeypatch, provider, model, override, endpoint):
+    sent = []
+
+    def send(self, request, **kwargs):
+        sent.append((request.method, str(request.url), request.headers["authorization"]))
+        assert json.loads(request.content)["model"] == model
+        return httpx.Response(200, request=request, json={
+            "id": "offline",
+            "object": "chat.completion",
+            "created": 1,
+            "model": model,
+            "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"},
+                         "finish_reason": "stop"}],
+        })
+
+    monkeypatch.setenv("OPENAI_API_KEY", "unrelated")
+    monkeypatch.setattr(httpx.Client, "send", send)
+    gw = LangchainLLM(settings=Settings(
+        model_provider=provider, model_name=model, api_key="test", api_base=override,
+    ))
+    assert gw._model.invoke("hi").content == "ok"
+    assert sent == [("POST", endpoint, "Bearer test")]
+
+
+def test_message_content_blocks_preserve_only_visible_text():
+    msg = AIMessage(content=[
+        {"type": "text", "text": "Hello"},
+        {"type": "reasoning", "summary": []},
+        {"type": "text", "text": " there"},
+    ])
+    assert _gateway()._from_langchain(msg).content == "Hello there"

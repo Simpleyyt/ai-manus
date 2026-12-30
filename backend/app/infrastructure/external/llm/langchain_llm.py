@@ -8,6 +8,7 @@ inside the infrastructure layer, so the domain agents depend only on the
 import logging
 from functools import lru_cache
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 from langchain.chat_models import init_chat_model
 from langchain.messages import (
@@ -42,6 +43,23 @@ NODECODE_API_BASE = "https://api.nodecode.ai/v1"
 # ``DeepSeek-V4.1-Flash``), so it plugs into LangChain's OpenAI chat model.
 ATLARA_API_BASE = "https://api.atlara.ai/v1"
 
+_OPENAI_GATEWAYS = {
+    "orcarouter": ORCAROUTER_API_BASE,
+    "nodecode": NODECODE_API_BASE,
+    "atlara": ATLARA_API_BASE,
+}
+
+
+def _gateway_base_url(override: Optional[str], default: str) -> str:
+    # The SDK appends the operation path to the base URL.
+    url = urlsplit((override or "").strip() or default)
+    path = url.path.rstrip("/")
+    for endpoint in ("/chat/completions", "/responses"):
+        if path.endswith(endpoint):
+            path = path.removesuffix(endpoint).rstrip("/")
+            break
+    return url._replace(path=path).geturl()
+
 
 class LangchainLLM:
     """Concrete :class:`LLM` gateway backed by LangChain chat models."""
@@ -63,22 +81,14 @@ class LangchainLLM:
         )
         if settings.extra_headers:
             kwargs["default_headers"] = settings.extra_headers
-        # OrcaRouter is an OpenAI-compatible gateway. Expose it as a named
-        # provider with a built-in default endpoint so users don't have to
-        # point API_BASE at it manually; an explicit API_BASE still wins.
-        provider = (settings.model_provider or "openai").lower()
-        if provider == "orcarouter":
+        provider = (settings.model_provider or "openai").strip().lower()
+        if provider in _OPENAI_GATEWAYS:
+            # Never let ChatOpenAI use the host's OPENAI_API_KEY for another gateway.
+            if not (settings.api_key or "").strip():
+                raise ValueError(f"API_KEY is required for {provider}")
             kwargs["model_provider"] = "openai"
-            kwargs["base_url"] = settings.api_base or ORCAROUTER_API_BASE
-            provider = "openai"
-        elif provider == "nodecode":
-            kwargs["model_provider"] = "openai"
-            kwargs["base_url"] = settings.api_base or NODECODE_API_BASE
-            provider = "openai"
-        elif provider == "atlara":
-            kwargs["model_provider"] = "openai"
-            kwargs["base_url"] = settings.api_base or ATLARA_API_BASE
-            provider = "openai"
+            kwargs["base_url"] = _gateway_base_url(settings.api_base, _OPENAI_GATEWAYS[provider])
+
         # Pass the key explicitly: relying on the OPENAI_API_KEY env bridge in
         # get_settings() breaks any Settings-injected construction (tests,
         # alternate wiring). Ollama models don't accept an api_key kwarg.
@@ -135,14 +145,8 @@ class LangchainLLM:
             )
             for tc in (message.tool_calls or [])
         ]
-        raw = message.content
-        if isinstance(raw, str):
-            content = raw
-        elif raw is None:
-            content = ""
-        else:
-            content = str(raw)
-        return LLMMessage.assistant(content=content, tool_calls=tool_calls)
+        # The Responses API returns content blocks. LangChain extracts the visible text.
+        return LLMMessage.assistant(content=message.text, tool_calls=tool_calls)
 
     # ------------------------------------------------------------------
     # LLM Protocol

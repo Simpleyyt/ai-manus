@@ -10,6 +10,7 @@ from app.core.config import Settings
 from app.domain.models.message import LLMMessage, Role, ToolCall
 from app.infrastructure.external.llm.langchain_llm import (
     ATLARA_API_BASE,
+    MARTLLM_API_BASE,
     NODECODE_API_BASE,
     ORCAROUTER_API_BASE,
     LangchainLLM,
@@ -162,3 +163,40 @@ class TestAtlaraProvider:
             )
         )
         assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+
+class TestMartLLMProvider:
+    """MartLLM is wired as a named provider backed by ChatOpenAI."""
+
+    def test_martllm_defaults_to_martllm_base_url(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="mart-test",
+                model_provider="martllm",
+                model_name="deepseek/deepseek-v4.1-flash",
+            )
+        )
+        assert gw._model.openai_api_base == MARTLLM_API_BASE
+        assert gw._model.model_name == "deepseek/deepseek-v4.1-flash"
+        assert gw._model.openai_api_key.get_secret_value() == "mart-test"
+
+    def test_martllm_respects_explicit_api_base(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="mart-test",
+                model_provider="martllm",
+                model_name="deepseek/deepseek-v4.1-flash",
+                api_base="https://proxy.example.com/v1",
+            )
+        )
+        assert gw._model.openai_api_base == "https://proxy.example.com/v1"
+
+    def test_martllm_provider_is_case_insensitive(self):
+        gw = LangchainLLM(
+            settings=Settings(
+                api_key="mart-test",
+                model_provider="MartLLM",
+                model_name="deepseek/deepseek-v4.1-flash",
+            )
+        )
+        assert gw._model.openai_api_base == MARTLLM_API_BASE

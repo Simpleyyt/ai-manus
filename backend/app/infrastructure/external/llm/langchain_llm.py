@@ -42,6 +42,10 @@ NODECODE_API_BASE = "https://api.nodecode.ai/v1"
 # ``DeepSeek-V4.1-Flash``), so it plugs into LangChain's OpenAI chat model.
 ATLARA_API_BASE = "https://api.atlara.ai/v1"
 
+# Default base URL for AI API (aiapi.network), a hosted OpenAI-compatible API
+# (e.g. ``deepseek-v4.1-flash``), so it plugs into LangChain's OpenAI chat model.
+AIAPI_NETWORK_API_BASE = "https://api.aiapi.network/v1"
+
 
 class LangchainLLM:
     """Concrete :class:`LLM` gateway backed by LangChain chat models."""
@@ -78,6 +82,10 @@ class LangchainLLM:
         elif provider == "atlara":
             kwargs["model_provider"] = "openai"
             kwargs["base_url"] = settings.api_base or ATLARA_API_BASE
+            provider = "openai"
+        elif provider == "aiapi-network":
+            kwargs["model_provider"] = "openai"
+            kwargs["base_url"] = settings.api_base or AIAPI_NETWORK_API_BASE
             provider = "openai"
         # Pass the key explicitly: relying on the OPENAI_API_KEY env bridge in
         # get_settings() breaks any Settings-injected construction (tests,

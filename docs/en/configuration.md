@@ -35,7 +35,7 @@ The following providers are built in (their LangChain integration packages are p
 | `orcarouter` | OrcaRouter gateway (OpenAI-compatible, exposes a `provider/model` model namespace); defaults to `https://api.orcarouter.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
 | `nodecode` | [Nodecode](https://nodecode.ai/docs/cyber) Cyber v1 API (OpenAI-compatible); defaults to `https://api.nodecode.ai/v1`, overridable via `API_BASE` | `langchain-openai` |
 | `atlara` | [Atlara](https://atlara.ai) local-first API (OpenAI-compatible; one key for open models and Claude, GPT and Gemini); defaults to `https://api.atlara.ai/v1`, overridable via `API_BASE`; keys at https://cloud.atlara.ai | `langchain-openai` |
-| `martllm` | [MartLLM](https://martllm.com) API (OpenAI-compatible; one key for chat models from DeepSeek, Qwen, Kimi, GLM, Claude, Gemini and more, with `maker/model` ids listed at `https://api.martllm.com/v1/models`); defaults to `https://api.martllm.com/v1`, overridable via `API_BASE`; keys at https://martllm.com/signup?ref=agent:ai-manus&next=/dashboard/keys | `langchain-openai` |
+| `martllm` | [MartLLM](https://martllm.com) API (OpenAI-compatible; one key for chat models from DeepSeek, Qwen, Kimi, GLM, Gemini and more, with `maker/model` ids listed at `https://api.martllm.com/v1/models`); defaults to `https://api.martllm.com/v1`, overridable via `API_BASE`; keys at https://martllm.com/signup?ref=agent:ai-manus&next=/dashboard/keys | `langchain-openai` |
 
 **Examples:**
 

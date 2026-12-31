@@ -35,7 +35,7 @@
 | `orcarouter` | OrcaRouter 网关（OpenAI 兼容，暴露 `provider/model` 模型命名空间），默认端点 `https://api.orcarouter.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
 | `nodecode` | [Nodecode](https://nodecode.ai/docs/cyber) Cyber v1 API（OpenAI 兼容），默认端点 `https://api.nodecode.ai/v1`，可用 `API_BASE` 覆盖 | `langchain-openai` |
 | `atlara` | [Atlara](https://atlara.ai) 本地优先的 API（OpenAI 兼容，一个密钥即可使用开源模型及 Claude、GPT、Gemini），默认端点 `https://api.atlara.ai/v1`，可用 `API_BASE` 覆盖；密钥在 https://cloud.atlara.ai 获取 | `langchain-openai` |
-| `martllm` | [MartLLM](https://martllm.com) API（OpenAI 兼容，一个密钥即可使用 DeepSeek、通义千问、Kimi、GLM、Claude、Gemini 等对话模型，模型 ID 为 `maker/model` 形式，列表见 `https://api.martllm.com/v1/models`），默认端点 `https://api.martllm.com/v1`，可用 `API_BASE` 覆盖；密钥在 https://martllm.com/signup?ref=agent:ai-manus&next=/dashboard/keys 获取 | `langchain-openai` |
+| `martllm` | [MartLLM](https://martllm.com) API（OpenAI 兼容，一个密钥即可使用 DeepSeek、通义千问、Kimi、GLM、Gemini 等对话模型，模型 ID 为 `maker/model` 形式，列表见 `https://api.martllm.com/v1/models`），默认端点 `https://api.martllm.com/v1`，可用 `API_BASE` 覆盖；密钥在 https://martllm.com/signup?ref=agent:ai-manus&next=/dashboard/keys 获取 | `langchain-openai` |
 
 **配置示例：**
 
